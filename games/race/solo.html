@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>搖旗奪標 單挑版</title><meta name="theme-color" content="#0a0a1c"><link rel="icon" href="data:,"><link rel="stylesheet" href="solo.css"></head>
+<body class="menu"><canvas id="cv"></canvas><canvas id="gl" hidden></canvas>
+<button id="snd" type="button" aria-label="聲音">聲音開</button>
+<section id="menu"><h1><b>搖旗奪標</b><span>單挑版</span></h1>
+<div id="pick"><h2>挑一個對手</h2><div id="rivals"></div><button id="go" type="button" class="main">開跑</button><p id="hint"></p></div></section>
+<section id="hud" hidden><div id="race"><div class="lane r"><b id="rname"></b><i><u id="rbar"></u></i></div><div class="lane m"><b>你</b><i><u id="mbar"></u></i></div></div>
+<p id="gap" role="status"></p><div id="lights"></div><p id="call"></p><div id="foot"><p id="count"></p><p id="how"></p></div></section>
+<section id="end" hidden><div><h2 id="verdict"></h2><p id="story"></p><dl id="stats"></dl><button id="again" type="button" class="main">再單挑一次</button><button id="other" type="button">換個對手</button></div></section>
+<script src="net.js"></script><script src="car.js"></script><script src="shake.js"></script><script src="sound.js"></script><script src="duel.js"></script><script src="solo.js"></script><script src="solo3d.js" async></script></body></html>

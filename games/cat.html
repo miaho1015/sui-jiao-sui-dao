@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貓咪雨小遊戲</title>
+<meta name="claude:search" content="紅包雨玩法的點擊小遊戲，貓咪款。三花貓、黑貓、橘貓和小黃瓜從遮陽棚後面掉下來，點到就接住，三花貓加 10 分、黑貓加 8 分、橘貓加 5 分、小黃瓜扣 3 分，一場 25 秒。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--wall:#c3b5a8;--cream:#fbf6ef;--ink:#3b322d;--soft:#64574e;--drape:#6f6259;--line:#dccfc3;--shade:#a39487;--red:#a3402f;--top:clamp(76px,12vh,108px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 16px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.03em;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+main{position:relative;height:100%;overflow:hidden}
+#room,#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sky{touch-action:none}
+#lanes{position:absolute;inset:auto 0 0;display:none;grid-template-columns:repeat(5,1fr);text-align:center;color:var(--ink);font-size:15px;padding-bottom:6px;pointer-events:none}
+@media(hover:hover) and (pointer:fine){#lanes{display:grid}}
+
+header{position:absolute;inset:0 0 auto;height:var(--top);color:var(--cream)}
+header>svg{position:absolute;inset:0 0 auto;width:100%;height:calc(100% + 26px);display:block;pointer-events:none}
+#hud{position:relative;height:100%;max-width:1100px;margin:auto;padding:0 16px 4px;display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,1.5fr) minmax(92px,1fr);gap:10px;align-items:center}
+#hud p{margin:0;font-size:14px;line-height:1.3}
+#hud b{display:block;font-weight:500;font-size:clamp(28px,5vh,40px);line-height:1.1;letter-spacing:0;font-variant-numeric:tabular-nums}
+#clock{text-align:center}
+#bar{height:6px;border-radius:3px;background:#4f443d;overflow:hidden;margin-top:6px}
+#bar i{display:block;height:100%;background:var(--cream);transform-origin:left}
+#clock.late b{color:#ffd9c9}#clock.late #bar i{background:#f0a58d}
+
+button{font:inherit;letter-spacing:.06em;cursor:pointer;border:0;border-radius:6px;min-height:44px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#snd{justify-self:end;display:flex;gap:4px}
+#snd button{width:44px;height:44px;padding:9px;background:#4f443d;color:var(--cream)}
+#snd button:focus-visible{outline-color:var(--cream)}
+#snd svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd [aria-pressed=true] .no{display:none}#snd [aria-pressed=false]{color:#c3b5a8}
+.speed{display:flex;align-items:center;gap:8px;margin-top:18px;color:var(--soft);font-size:15px}
+.speed label{flex:1;position:relative}
+.speed input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.speed label span{display:grid;place-items:center;min-height:44px;border:1px solid #a58d79;border-radius:6px;color:var(--ink);font-size:17px}
+.speed input:checked+span{background:var(--drape);border-color:var(--drape);color:var(--cream);font-weight:500}
+.speed input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.go{display:block;width:100%;margin-top:22px;background:var(--red);color:#fff;font-weight:500;font-size:19px;min-height:54px}
+.go:hover{background:#8b3425}.go:disabled{opacity:.55;cursor:default}
+
+section{position:absolute;inset:calc(var(--top) + 20px) 0 0;display:grid;place-items:center;padding:12px 16px 24px;overflow:auto}
+section[hidden]{display:none}
+.card{width:min(100%,470px);background:var(--cream);border-radius:10px;padding:clamp(20px,4vh,34px) clamp(18px,5vw,36px);box-shadow:8px 10px 0 var(--shade)}
+h1,h2{margin:0;font-weight:500;letter-spacing:.06em;line-height:1.2;text-align:center}
+h1{font-size:clamp(34px,6vh,46px)}h2{font-size:20px;color:var(--soft)}
+.card>p{text-wrap:balance;word-break:keep-all;margin:10px 0 0;text-align:center;color:var(--soft)}
+.goods{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.goods svg{display:block;width:100%;height:clamp(64px,12vh,96px);background:#e3d6ca;border-radius:8px;padding:4px}
+.goods span{display:block;font-size:14px;color:var(--soft);line-height:1.5}
+.goods b{font-weight:500;font-size:22px;line-height:1.2;letter-spacing:0}
+.goods .bad b{color:var(--red)}
+.keys{display:none;font-size:14px}
+@media(hover:hover) and (pointer:fine){.card>.keys{display:block}}
+#total{display:block;text-align:center;font-weight:500;font-size:clamp(64px,13vh,96px);line-height:1.15;letter-spacing:0;font-variant-numeric:tabular-nums}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:clamp(130px,30vh,240px);line-height:1;color:var(--drape);pointer-events:none}
+#count[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 矮螢幕：結束畫面收緊，「再玩一場」不用捲就看得到 */
+@media(max-height:640px){#total{font-size:52px}#end .card>p{margin-top:4px}#end .goods{margin-top:12px}#end .goods svg{height:50px}.speed{margin-top:12px}.go{margin-top:14px}}
+/* 手機橫拿：圖在左、字在右，整張卡一眼看完 */
+@media(max-height:480px){:root{--top:60px}section{inset-block-start:calc(var(--top) + 22px);padding-block:4px 12px}.card{width:min(100%,640px);padding:12px 24px}h1{font-size:28px}h2{font-size:15px}.card>p{margin-top:2px;font-size:14px}.card>.keys{display:none}
+.goods{margin-top:8px}.goods li{display:grid;grid-template-columns:44px 1fr;align-content:center;column-gap:6px;text-align:start}.goods svg{height:58px;grid-row:1/span 3;align-self:center}.goods span{line-height:1.35}.goods b{font-size:19px}#total{font-size:46px}.go{margin-top:10px;min-height:46px}#hud p{font-size:13px}#hud b{font-size:24px}}
+@media(max-height:480px){#total{font-size:34px}#end .card>p{margin-top:0}#end .goods{margin-top:4px}.speed,.go{margin-top:8px}}
+/* 投影、電視：站遠也看得清楚 */
+@media(min-width:1400px) and (min-height:800px){:root{--top:136px}#hud{max-width:1500px}#hud p{font-size:22px}#hud b{font-size:60px}#snd{gap:10px}#snd button{width:68px;height:68px;padding:15px}#bar{height:9px}#lanes{font-size:24px}
+.speed{font-size:22px}.speed label span{min-height:60px;font-size:24px}
+.card{width:720px;padding:44px 56px}h1{font-size:72px}h2{font-size:30px}.card>p,.goods span{font-size:22px}.goods svg{height:140px}.goods b{font-size:34px}#total{font-size:140px}.go{font-size:28px;min-height:78px}}
+</style>
+</head>
+<body>
+<main>
+  <svg id="room" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#c3b5a8" d="M0 0h1200v800H0z"/>
+    <g fill="#d6cabe" stroke="#d6cabe" stroke-width="16" stroke-linejoin="round"><path d="M68 640V198l64 40h116l64-40v442zM478 640V198l64 40h116l64-40v442zM888 640V198l64 40h116l64-40v442z"/></g>
+    <path fill="#b9aa9c" d="M184 230h12v410h-12zM594 230h12v410h-12zM1004 230h12v410h-12zM60 400h260v10H60zM470 400h260v10H470zM880 400h260v10H880z"/>
+    <path fill="#a99a8c" d="M0 640h1200v160H0z"/><path fill="#988879" d="M0 640h1200v10H0z"/>
+    <g id="props"></g>
+  </svg>
+  <canvas id="sky" role="img" aria-label="遊戲畫面，貓咪和小黃瓜往下掉"></canvas>
+  <div id="lanes" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+  <div id="count" hidden></div>
+
+  <header>
+    <svg aria-hidden="true">
+      <defs><pattern id="fold" width="120" height="300" patternUnits="userSpaceOnUse">
+        <path id="f1" fill="#6f6259"/><path id="f2" fill="#5f534b"/><path id="f3" fill="none" stroke="#e6dace" stroke-width="4"/>
+      </pattern></defs>
+      <rect width="100%" height="100%" fill="url(#fold)"/>
+    </svg>
+    <div id="hud">
+      <p>得分<b id="score">0</b></p>
+      <div id="clock"><p>剩餘秒數<b id="left">25</b></p><div id="bar"><i></i></div></div>
+      <div id="snd">
+        <button id="music" type="button" aria-pressed="true" aria-label="背景音樂" title="背景音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l10-2v11"/><circle cx="6.5" cy="17" r="2.5" fill="currentColor"/><circle cx="16.5" cy="15" r="2.5" fill="currentColor"/><path class="no" d="M3 3l18 18"/></svg></button>
+        <button id="fx" type="button" aria-pressed="true" aria-label="音效" title="音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5h3.500l4.500-4v13l-4.500-4H4z"/><path d="M15.500 9.500q1.500 2.500 0 5M18.500 7q3 5 0 10"/><path class="no" d="M3 3l18 18"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section id="start"><div class="card">
+    <h1>貓咪雨</h1>
+    <p>接住貓咪，避開小黃瓜，一場 25 秒</p>
+    <ul class="goods" id="menu"></ul>
+    <p class="keys">鍵盤按 1 到 5，接那一排最下面的一個</p>
+    <div class="speed" role="radiogroup" aria-label="掉落速度"></div>
+    <button class="go" id="play" type="button">開始</button>
+  </div></section>
+
+  <section id="end" hidden><div class="card">
+    <h2>本場得分</h2>
+    <b id="total">0</b>
+    <p id="best"></p>
+    <ul class="goods" id="tally"></ul>
+    <div class="speed" role="radiogroup" aria-label="掉落速度"></div>
+    <button class="go" id="again" type="button">再玩一場</button>
+  </div></section>
+  <div class="sr" id="say" aria-live="polite"></div>
+</main>
+
+<script>
+{
+/* ===== 可調整的設定 =====
+   倒數 + 遊戲 = 28 秒，加起來不要超過 30。
+   每場數量固定，只有順序和位置會變，所以每個人的滿分一樣。 */
+const COUNTDOWN = 3, PLAY = 25;
+const SPEEDS = {                           // 一個東西從上掉到下的秒數：開場、結尾
+  slow: {name:'慢', fall:[4.2, 2.7]},
+  mid:  {name:'中', fall:[3.4, 2.1]},
+  fast: {name:'快', fall:[2.7, 1.6]},
+};
+const SPEED = 'mid';                       // 第一次打開時的速度
+const VOLUME = {music: .5, fx: .9};           // 0 是沒聲音，1 最大聲
+const ROUNDS = 5;                          // 全場分 5 段，每段的數量如下
+const KINDS = {
+  calico:   {name:'三花貓', pts:10, each:2},
+  black:    {name:'黑貓',   pts:8,  each:3},
+  orange:   {name:'橘貓',   pts:5,  each:6},
+  cucumber: {name:'小黃瓜', pts:-3, each:3},
+};
+
+/* ===== 圖案：三隻貓同一個身形，只換毛色、花紋和表情；光源在左上、平塗 ===== */
+const cat = c => `<path fill="none" stroke="${c.b}" stroke-width="11" stroke-linecap="round" d="M72 106c17 1 23-12 15-25"/>${c.tail || ''}
+  <path fill="${c.a}" d="M50 58C31 60 21 86 21 102c0 11 9 15 29 15s29-4 29-15C79 86 69 60 50 58z"/>
+  <path fill="${c.b}" d="M59 60c11 7 20 27 20 42 0 11-9 15-29 15 17-7 20-32 9-57z"/>${c.body || ''}
+  <path fill="${c.a}" stroke="${c.a}" stroke-width="5" stroke-linejoin="round" d="M19 36L22 7l23 13z"/><path fill="${c.b}" stroke="${c.b}" stroke-width="5" stroke-linejoin="round" d="M81 36L78 7 55 20z"/>
+  <ellipse cx="50" cy="42" rx="35" ry="28" fill="${c.a}"/><path fill="${c.b}" d="M71 19.600A35 28 0 0 1 50 70C70 64 79 42 71 19.600z"/>${c.head || ''}
+  <path fill="${c.ear}" d="M24 26l1.500-13L36 20zM76 26l-1.500-13L64 20z"/>
+  <ellipse cx="50" cy="55" rx="13" ry="9.500" fill="${c.muz}"/>${c.eyes}
+  <path fill="${c.nose}" stroke="${c.nose}" stroke-width="2" stroke-linejoin="round" d="M47 50h6l-3 3.500z"/>
+  <path fill="none" stroke="${c.line}" stroke-width="2.200" stroke-linecap="round" d="M50 54c0 5-6 6-8 2.500M50 54c0 5 6 6 8 2.500"/>
+  <path fill="none" stroke="${c.wisk}" stroke-width="1.800" stroke-linecap="round" d="M24 50L9 47M24 55L10 58M76 50l15-3M76 55l14 3"/>
+  <path fill="${c.paw}" d="M31 117a9.500 8 0 0 1 19 0zM50 117a9.500 8 0 0 1 19 0z"/>`;
+const round = (iris, pupil) => `<circle cx="35" cy="42" r="6.500" fill="${iris}"/><circle cx="65" cy="42" r="6.500" fill="${iris}"/><ellipse cx="35" cy="42" rx="3.600" ry="5.300" fill="${pupil}"/><ellipse cx="65" cy="42" rx="3.600" ry="5.300" fill="${pupil}"/><circle cx="33" cy="39.500" r="1.900" fill="#fff"/><circle cx="63" cy="39.500" r="1.900" fill="#fff"/>`;
+const ART = {
+  calico: cat({a:'#fffaf2', b:'#e4d6c7', ear:'#e0a994', muz:'#fffdf9', nose:'#c97b69', line:'#5b463a', wisk:'#8a7566', paw:'#fffdf9', eyes: round('#8fa57a', '#33281f'),
+    tail:'<path fill="none" stroke="#4b423d" stroke-width="11" stroke-linecap="round" d="M72 106c17 1 23-12 15-25"/>',
+    head:'<path fill="#cf8450" stroke="#cf8450" stroke-width="5" stroke-linejoin="round" d="M19 36L22 7l19 14z"/><path fill="#cf8450" d="M45 14.300A35 28 0 0 0 15.200 45C30 50 47 38 45 14.300z"/><path fill="#4b423d" stroke="#4b423d" stroke-width="5" stroke-linejoin="round" d="M81 36L78 7 60 21z"/><path fill="#4b423d" d="M57 14.600A35 28 0 0 1 84.700 40C74 40 57 34 57 14.600z"/>',
+    body:'<path fill="#4b423d" d="M25.500 84C32 80 41 87 37 97c-3 7-11 7-15.800 3 .3-5 1.800-11 4.300-16z"/><path fill="#b9713f" d="M73.500 81c-9 0-14 7-11 14 3 6 11 7 16.300 4-.5-6-2.300-12-5.300-18z"/>'}),
+  black: cat({a:'#544b47', b:'#3b3431', ear:'#a87b6e', muz:'#635955', nose:'#d49a8b', line:'#241f1d', wisk:'#b5a9a1', paw:'#635955', eyes: round('#d5d9a3', '#241f1d'),
+    body:'<path fill="none" stroke="#a3402f" stroke-width="6" stroke-linecap="round" d="M33 70c10 6 24 6 34 0"/><circle cx="50" cy="77" r="5.500" fill="#f3e6d3"/><path stroke="#8a7566" stroke-width="1.800" stroke-linecap="round" d="M47.500 78h5"/>'}),
+  orange: cat({a:'#d98f58', b:'#b96f3c', ear:'#f0c3a4', muz:'#fbeedd', nose:'#a3543f', line:'#5b3521', wisk:'#fbeedd', paw:'#fbeedd',
+    eyes:'<path fill="none" stroke="#4a2c1b" stroke-width="3.400" stroke-linecap="round" d="M28 44c3-6 11-6 14 0M58 44c3-6 11-6 14 0"/>',
+    tail:'<path stroke="#8f4f27" stroke-width="4" d="M84 95l10 3.500M84.500 85.500l10.500-1.500"/>',
+    head:'<path fill="none" stroke="#9c5a2e" stroke-width="4.400" stroke-linecap="round" d="M50 17v11M40 19l1.500 8M60 19l-1.500 8M17.500 38l6 1.500M82.500 38l-6 1.500"/>',
+    body:'<path fill="#fbeedd" d="M50 66c-8 0-13 10-13 20s6 15 13 15 13-5 13-15-5-20-13-20z"/><path fill="none" stroke="#9c5a2e" stroke-width="4.400" stroke-linecap="round" d="M27 86l6 2M23.500 97l7 1M73 86l-6 2M76.500 97l-7 1"/>'}),
+  cucumber: `<g transform="rotate(33 50 60)"><path fill="none" stroke="#8b7a4e" stroke-width="6" stroke-linecap="round" d="M50 14c0-5 2-8 6-10"/>
+    <path fill="#6f8f56" d="M32 32a18 20 0 0 1 36 0v68H32z"/><path fill="#557241" d="M58 14.200A18 20 0 0 1 68 32v68H55c5-26 7-60 3-85.800z"/>
+    <path fill="none" stroke="#9dbb7c" stroke-width="3" stroke-linecap="round" d="M44 24v16M44 48v22M44 78v14M54 20v24M54 54v14M54 76v18"/>
+    <path fill="none" stroke="#dbe8bd" stroke-width="4.500" stroke-linecap="round" d="M37.500 50V32c0-4 1.500-7 3.500-9"/>
+    <path fill="#40592f" d="M48 44a2 2 0 1 1 .1 0zM61 50a2 2 0 1 1 .1 0zM38 66a2 2 0 1 1 .1 0zM49 76a2 2 0 1 1 .1 0zM62 74a2 2 0 1 1 .1 0zM38.500 86a2 2 0 1 1 .1 0z"/>
+    <ellipse cx="50" cy="100" rx="18" ry="10" fill="#557241"/><ellipse cx="50" cy="100" rx="14.500" ry="7.400" fill="#e3edc3"/><ellipse cx="50" cy="100" rx="8.500" ry="4" fill="#cbdc9d"/>
+    <path stroke="#fbfdf0" stroke-width="2" stroke-linecap="round" d="M45 99.500h2M53 99.500h2M49 102h2M49 97.600h2"/></g>`,
+};
+const svg = k => `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" width="200" height="240" aria-hidden="true">${ART[k]}</svg>`;
+
+const $ = id => document.getElementById(id);
+const sky = $('sky'), g = sky.getContext('2d'), kinds = Object.keys(KINDS);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const sign = n => (n < 0 ? '−' : '+') + Math.abs(n), show = n => n < 0 ? '−' + -n : String(n);
+const goods = foot => kinds.map(k => `<li class="${KINDS[k].pts < 0 ? 'bad' : ''}">${svg(k)}${foot(k)}</li>`).join('');
+
+$('menu').innerHTML = goods(k => `<span>${KINDS[k].name}</span><b>${sign(KINDS[k].pts)}</b>`);
+$('props').innerHTML = [190, 1010].map(x => `<g transform="translate(${x} 780)">
+  <rect x="-110" y="-20" width="220" height="24" rx="8" fill="#85766a"/><path fill="#cbb9a6" d="M-16-330h32v310h-32z"/><path stroke="#b5a18d" stroke-width="5" d="M-16-300h32M-16-270h32M-16-240h32M-16-210h32M-16-60h32M-16-40h32"/>
+  <path fill="#e6dace" d="M-80-190h160v112a10 10 0 0 1-10 10h-140a10 10 0 0 1-10-10z"/><path fill="#d3c4b5" d="M40-190h40v112a10 10 0 0 1-10 10H30c8-30 12-80 10-122z"/><path fill="#6f6259" d="M-34-68v-50l-2-26 20 11h32l20-11-2 26v50z"/>
+  <rect x="-104" y="-206" width="208" height="20" rx="10" fill="#94857a"/><rect x="-84" y="-346" width="168" height="22" rx="11" fill="#94857a"/><path stroke="#85766a" stroke-width="3" d="M62-324v44"/><circle cx="62" cy="-268" r="14" fill="#b9826b"/></g>`).join('') + `<g transform="translate(600 800)">
+  <ellipse cy="-26" rx="205" ry="24" fill="#988879"/><path fill="#e6dace" d="M-185-74c0-40 370-40 370 0v26c0 40-370 40-370 0z"/><path fill="#d3c4b5" d="M185-74v26c0 20-66 28-136 30 44-10 82-26 92-44 28-3 44-7 44-12z"/><ellipse cy="-76" rx="150" ry="20" fill="#b9aa9c"/>
+  <path fill="none" stroke="#a56b55" stroke-width="4" stroke-linecap="round" d="M20-76c40 14 70-8 96 2"/><circle cx="-6" cy="-98" r="32" fill="#b9826b"/><path fill="none" stroke="#a56b55" stroke-width="4" stroke-linecap="round" d="M-34-108c18-12 38-12 54-4M-37-94c20-12 44-12 66 0M-30-78c14-8 32-8 48 0M-14-128c-10 16-10 40 0 58M8-126c10 16 10 40 2 56"/></g>`;
+
+/* ===== 掉落速度：開始和結束畫面各有一排，選一邊另一邊跟著變 ===== */
+const speedRow = group => '掉落速度' + Object.entries(SPEEDS).map(([k, v]) => `<label><input type="radio" name="${group}" value="${k}"><span>${v.name}</span></label>`).join('');
+let speed = SPEED;
+try { const v = localStorage.getItem('goldwatch-speed'); if (Object.hasOwn(SPEEDS, v)) speed = v; } catch {}
+const speedBoxes = [...document.querySelectorAll('.speed')];
+speedBoxes.forEach((box, i) => { box.innerHTML = speedRow('speed' + i); box.onchange = e => {
+  pickSpeed(e.target.value);
+  try { localStorage.setItem('goldwatch-speed', speed); } catch {}
+}; });
+function pickSpeed(v){ speed = v; for (const box of speedBoxes) box.querySelector(`[value=${v}]`).checked = true; }
+pickSpeed(speed);
+
+/* ===== 尺寸 ===== */
+let W = 0, H = 0, top0 = 0, size = 80, dpr = 1;
+const pics = {}, stamp = {};
+function paintStamps(){
+  for (const k of kinds) if (pics[k]?.complete){
+    const c = stamp[k] = document.createElement('canvas');
+    c.width = Math.round(size * dpr); c.height = Math.round(size * 1.2 * dpr);
+    c.getContext('2d').drawImage(pics[k], 0, 0, c.width, c.height);
+  }
+}
+function fit(){
+  W = sky.clientWidth; H = sky.clientHeight; top0 = document.querySelector('header').offsetHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  sky.width = W * dpr; sky.height = H * dpr;
+  size = Math.max(62, Math.min(W / 5 * .92, H * .135, 140));
+  $('f1').setAttribute('d', `M0 0h60v${top0}q-30 40-60 0z`);
+  $('f2').setAttribute('d', `M60 0h60v${top0}q-30 40-60 0z`);
+  $('f3').setAttribute('d', `M0 ${top0 - 2}q30 40 60 0q30 40 60 0`);
+  paintStamps();
+}
+for (const k of kinds){ const i = pics[k] = new Image(); i.onload = paintStamps; i.src = 'data:image/svg+xml,' + encodeURIComponent(svg(k)); }
+const ro = new ResizeObserver(fit); ro.observe(sky); fit();
+
+/* ===== 掉落：位置只看經過的時間，手機變慢也不會拖長一場 ===== */
+const shuffle = (a, rand) => { for (let i = a.length; i > 1;){ const j = rand() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// 有種子就每次發出一樣的一場：連線版靠它讓每支手機掉的東西相同
+const seeded = s => () => { s = s + 0x6d2b79f5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+function deal(rand, speed){
+  const order = [], [slow, fast] = SPEEDS[speed].fall;
+  for (let r = 0; r < ROUNDS; r++) order.push(...shuffle(kinds.flatMap(k => Array(KINDS[k].each).fill(k)), rand));
+  const lastStart = PLAY - fast - .1, recent = [];
+  return order.map((kind, i) => {
+    const u = i / (order.length - 1);
+    const lane = shuffle([0, 1, 2, 3, 4].filter(n => !recent.includes(n)), rand)[0];
+    recent.push(lane); if (recent.length > 2) recent.shift();
+    return {kind, lane, at: lastStart * u ** .85, fall: slow + (fast - slow) * u,
+      off: (rand() - .5) * .3, spin: rand() * 6.3, turn: (rand() - .5) * .9, got: 0};
+  });
+}
+function place(d, t){
+  const p = (t - d.at) / d.fall, sway = calm.matches ? 0 : Math.sin(p * 5 + d.spin);
+  return {p, x: W * (d.lane + .5 + d.off + sway * .06) / 5, y: top0 - size * .6 + (H - top0 + size * 1.2) * p, r: calm.matches ? 0 : d.turn * sway};
+}
+function draw(kind, x, y, r = 0, s = 1, a = 1){
+  if (!stamp[kind]) return;
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(r); g.scale(s, s);
+  g.drawImage(stamp[kind], -size / 2, -size * .6, size, size * 1.2); g.restore();
+}
+
+/* ===== 聲音：全部在瀏覽器裡即時合成，沒有用外部音樂檔 ===== */
+const on = {music: true, fx: true};
+try { Object.assign(on, JSON.parse(localStorage.getItem('goldwatch-sound'))); } catch {}
+let audio, tune, playing;
+const bus = {};
+function note(out, t, hz, len, vol, type = 'triangle', to){
+  const c = out.context, o = c.createOscillator(), v = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+  v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + .005); v.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(v).connect(out); o.start(t); o.stop(t + len);
+}
+function hiss(out, t, len, vol, hz, kind = 'highpass'){
+  const c = out.context, n = c.sampleRate * len | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain();
+  s.buffer = b; f.type = kind; f.frequency.value = hz; v.gain.value = vol;
+  s.connect(f).connect(v).connect(out); s.start(t);
+}
+
+/* 背景音樂：16 小節剛好一場長。一格是半拍，小寫低八度、大寫高八度，點是休息 */
+const SONG = [['C','g.eg.C.g'],['C','e.gC.g..'],['F','a.Ca.f.a'],['G','g.bD.b..'],['C','g.eg.C.E'],['Am','C.aC.E..'],['Dm','D.CD.a.f'],['G','g.abD.b.'],
+  ['F','aCa.C.a.'],['G','bDb.D.b.'],['Em','gbg.E.b.'],['Am','aCE.C.a.'],['F','fafaC.a.'],['Am','aCaCE.C.'],['G','gabDbDEF'],['C','E.D.C...']];
+const CHORD = {C:[0,4,7], Dm:[2,5,9], Em:[4,7,11], F:[5,9,12], G:[7,11,14], Am:[9,12,16]}, STEP = {c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+const up = (base, semi) => base * 2 ** (semi / 12);
+function compose(){
+  const c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100 * PLAY, 44100), out = c.destination;
+  const bars = Math.max(1, Math.round(PLAY / 1.5625)), half = PLAY / bars / 8;
+  for (let b = 0; b < bars; b++){
+    const last = b === bars - 1, rush = b >= bars - 4, [name, line] = SONG[last ? 15 : b % 15], tones = CHORD[name], root = tones[0] > 6 ? tones[0] - 12 : tones[0];
+    for (let i = 0; i < 8; i++){
+      const t = (b * 8 + i) * half, ch = line[i];
+      if (ch !== '.'){ const hz = up(523.25, STEP[ch.toLowerCase()] + (ch < 'a' ? 12 : 0)); note(out, t, hz, .3, .2); note(out, t, hz * 2, .12, .06, 'sine'); }
+      if (last && i > 4) continue;                       // 最後一拍收乾淨，留給結束音
+      if ('x.xx.xx.'[i] === 'x') note(out, t, up(130.81, root + (i === 3 || i === 6 ? 7 : 0)), .22, .26);
+      if (i % 2) tones.forEach(n => note(out, t, up(261.63, n), .1, .055, 'square'));
+      if (i % 2 === 0) note(out, t, 150, .13, .42, 'sine', 45);
+      if (i % 4 === 2) hiss(out, t, .12, .2, 1500);
+      hiss(out, t, .04, i % 2 ? .11 : .05, 7000);
+      if (rush) hiss(out, t + half / 2, .03, .08, 7000);
+    }
+  }
+  return c.startRendering();
+}
+try { compose().then(b => { tune = b; if (mode === 'play') playTune(); }); } catch {}
+
+function stopTune(){ try { playing?.stop(); } catch {} playing = null; }
+function playTune(){
+  stopTune();
+  const at = (performance.now() - t0) / 1000;
+  if (!audio || !tune || at >= PLAY) return;
+  playing = audio.createBufferSource(); playing.buffer = tune; playing.connect(bus.music); playing.start(0, Math.max(0, at));
+}
+function wake(){                                         // 瀏覽器規定按過按鈕才能出聲
+  if (!audio){
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const out = audio.createDynamicsCompressor(), all = audio.createGain();
+    all.gain.value = .8; out.connect(all).connect(audio.destination);   // 留一點餘裕，連點很多個也不會破音
+    for (const k in on){ bus[k] = audio.createGain(); bus[k].gain.value = on[k] ? VOLUME[k] : 0; bus[k].connect(out); }
+  }
+  audio.resume();
+}
+// 喵聲：聲帶（鋸齒波）經過三個共鳴腔，嘴巴「閉、開、收」對應 m、i-a、u
+const glide = (...p) => Float32Array.from({length: 64}, (_, i) => { const x = i / 63 * (p.length - 1), n = Math.min(x | 0, p.length - 2); return p[n] + (p[n + 1] - p[n]) * (1 - Math.cos((x - n) * Math.PI)) / 2; });
+let mouth;
+function meow(out, t, hz, vol, len, size){
+  const c = out.context, o = c.createOscillator(), v = c.createGain(), cut = c.createGain();
+  mouth?.gain.setTargetAtTime(0, t, .015); mouth = cut;      // 一次只有一隻在叫，連點才不會糊成一團
+  o.type = 'sawtooth'; o.frequency.setValueCurveAtTime(glide(.78, .97, 1, .95, .7).map(x => x * hz), t, len);
+  for (const [shape, q, gain] of [[[420, 1000, 1450, 1150, 560], 3, 1], [[1500, 3000, 2600, 1800, 1000], 5, .55], [[3800, 4600, 4300, 3900, 3400], 5, .16]]){
+    const f = c.createBiquadFilter(), a = c.createGain();
+    f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueCurveAtTime(glide(...shape).map(x => x * size), t, len); a.gain.value = gain;
+    o.connect(f).connect(a).connect(v);
+  }
+  const low = c.createBiquadFilter(), b = c.createGain(); low.type = 'lowpass'; low.frequency.value = hz * 1.2; b.gain.value = .22; o.connect(low).connect(b).connect(v);
+  v.gain.value = 0; v.gain.setValueCurveAtTime(glide(0, .5, 1, .92, .55, 0).map(x => x * vol), t, len);
+  v.connect(cut).connect(out); o.start(t); o.stop(t + len);
+}
+const FX = {
+  // 很輕的鈴聲墊底；喵聲的最高音跟背景音樂同調
+  calico: (o, t) => { [1046.5, 1318.5, 1568].forEach((hz, i) => note(o, t + i * .05, hz, .3, .09)); meow(o, t, 1046.5, .75, .3, 1.25); },
+  black:  (o, t) => { [784, 1046.5].forEach((hz, i) => note(o, t + i * .06, hz, .24, .09)); meow(o, t, 659.25, .75, .34, 1); },
+  orange: (o, t) => { [523.25, 659.25].forEach((hz, i) => note(o, t + i * .045, hz, .18, .09)); meow(o, t, 784, .75, .26, 1.12); },
+  cucumber: (o, t) => { note(o, t, 190, .3, .45, 'sine', 60); hiss(o, t, .5, .38, 2600); },
+  count:  (o, t) => note(o, t, 523.25, .16, .4),
+  go:     (o, t) => note(o, t, 1046.5, .4, .4),
+  tick:   (o, t) => note(o, t, 2093, .05, .16, 'square'),
+  end:    (o, t) => { [523.25, 659.25, 784].forEach((hz, i) => note(o, t + i * .11, hz, .25, .34)); [523.25, 784, 1046.5, 1318.5].forEach(hz => note(o, t + .36, hz, 1.1, .2)); hiss(o, t + .36, .7, .14, 6000); },
+};
+function setSound(k, v){ on[k] = v; $(k).setAttribute('aria-pressed', v); if (bus[k]) bus[k].gain.value = v ? VOLUME[k] : 0; }
+const fx = name => { if (audio && on.fx) FX[name](bus.fx, audio.currentTime); };
+
+/* ===== 一場 ===== */
+let mode = 'idle', t0 = 0, drops = [], pops = [], score = 0, tally = {}, shake = 0, shownLeft = '', shownCount = '';
+const demo = kinds.concat(kinds, kinds).map((kind, i) => ({kind, lane: i * 2 % 5, at: 0, fall: 1, off: (i % 3 - 1) * .12, spin: i, turn: .5}));
+
+// 連線版的外掛從這裡接：開場時間、種子、速度由主機給，watch 是大螢幕只看不玩
+const GAME = window.GAME = {PLAY, begin, wake, fx: name => fx(name), sound: setSound, speedRow};
+let viewer = false;
+function begin({seed, inMs = COUNTDOWN * 1000, watch = false, speed: pace = speed} = {}){
+  try { wake(); } catch {}
+  viewer = watch;
+  stopTune();
+  drops = deal(seed === undefined ? Math.random : seeded(seed), pace); pops = []; score = 0; tally = Object.fromEntries(kinds.map(k => [k, 0])); shake = 0;
+  $('score').textContent = '0'; $('left').textContent = PLAY; $('clock').className = ''; $('bar').firstChild.style.transform = '';
+  $('start').hidden = $('end').hidden = true; $('count').hidden = false; $('say').textContent = '';
+  shownLeft = shownCount = ''; mode = 'count'; t0 = performance.now() + inMs - COUNTDOWN * 1000; document.activeElement?.blur();
+}
+function take(d, now){
+  const q = place(d, (now - t0) / 1000), pts = KINDS[d.kind].pts;
+  d.got = 1; tally[d.kind]++; score += pts; $('score').textContent = show(score);
+  pops.push({kind: d.kind, x: q.x, y: q.y, r: q.r, pts, t: now});
+  if (pts < 0) shake = now;
+  fx(d.kind); GAME.onscore?.(score, tally);
+}
+const live = now => drops.filter(d => !d.got).map(d => ({d, ...place(d, (now - t0) / 1000)})).filter(q => q.p > 0 && q.p < 1 && q.y > top0);
+function finish(){
+  mode = 'done'; drops = [];
+  if (viewer){ $('left').textContent = '0'; $('bar').firstChild.style.transform = 'scaleX(0)'; stopTune(); fx('end'); GAME.onfinish?.(); return; }
+  let best = null; try { best = JSON.parse(localStorage.getItem('catrain-best')); } catch {}
+  const record = best === null || score > best;
+  if (record) try { localStorage.setItem('catrain-best', score); } catch {}
+  const max = kinds.reduce((n, k) => n + Math.max(0, KINDS[k].pts) * KINDS[k].each * ROUNDS, 0);
+  $('total').textContent = show(score);
+  $('best').textContent = `滿分 ${max}，` + (record ? '刷新這台裝置的最高分' : `這台裝置最高 ${show(best)}`);
+  $('tally').innerHTML = goods(k => `<span>${KINDS[k].name}</span><span>${tally[k]} 個</span><b>${tally[k] ? sign(tally[k] * KINDS[k].pts) : 0}</b>`);
+  $('left').textContent = '0'; $('bar').firstChild.style.transform = 'scaleX(0)';
+  $('end').hidden = false; $('say').textContent = `遊戲結束，本場得分 ${show(score)}`;
+  stopTune(); fx('end');
+  // 最後幾秒手還在連點，按鈕晚一點才能按，避免直接跳下一場
+  $('again').disabled = true; setTimeout(() => { $('again').disabled = false; $('again').focus({preventScroll: true}); }, 900);
+  GAME.onfinish?.(score, tally);
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (mode === 'idle' || mode === 'done'){
+    const t = calm.matches ? 0 : now / 9000;
+    demo.forEach((d, i) => { const q = place(d, (t + i / demo.length) % 1); draw(d.kind, q.x, q.y, q.r); });
+  }
+  let t = (now - t0) / 1000;
+  if (mode === 'count'){
+    const n = Math.ceil(COUNTDOWN - t);
+    if (n > 0){ if (n !== shownCount){ $('count').textContent = shownCount = n; fx('count'); } }
+    else { mode = 'play'; t0 += COUNTDOWN * 1000; t -= COUNTDOWN; $('count').hidden = true; fx('go'); playTune(); }
+  }
+  if (mode === 'play'){
+    if (t >= PLAY){ finish(); return; }
+    const left = Math.ceil(PLAY - t);
+    if (left !== shownLeft){ $('left').textContent = shownLeft = left; $('clock').className = left <= 5 ? 'late' : ''; if (left <= 5) fx('tick'); }
+    $('bar').firstChild.style.transform = `scaleX(${1 - t / PLAY})`;
+    const hit = (now - shake) / 260;
+    if (hit < 1 && !calm.matches) g.translate(Math.sin(hit * 22) * 7 * (1 - hit), 0);
+    for (const d of drops) if (!d.got && t > d.at && t < d.at + d.fall){ const q = place(d, t); draw(d.kind, q.x, q.y, q.r); }
+    pops = pops.filter(o => now - o.t < 650);
+    for (const o of pops){
+      const a = Math.max(0, (now - o.t) / 650), bad = o.pts < 0;
+      if (bad){ g.save(); g.globalAlpha = 1 - a; g.fillStyle = '#c9492f'; g.translate(o.x, o.y); g.beginPath();
+        for (let i = 0; i < 20; i++){ const R = size * (.35 + a * .7) * (i % 2 ? .62 : 1), w = i * Math.PI / 10; g.lineTo(Math.cos(w) * R, Math.sin(w) * R); } g.fill(); g.restore(); }
+      else draw(o.kind, o.x, o.y, o.r, 1 + a * .35, Math.max(0, 1 - a * 1.8));
+      g.save(); g.globalAlpha = Math.min(1, 2.4 - a * 2.4); g.font = `500 ${Math.round(size * .5)}px "Noto Sans TC","PingFang TC",sans-serif`; g.textAlign = 'center';
+      g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#fbf6ef'; g.fillStyle = bad ? '#a3402f' : '#3b2e27';
+      const y = o.y - size * (.15 + a * .6); g.strokeText(sign(o.pts), o.x, y); g.fillText(sign(o.pts), o.x, y); g.restore();
+    }
+  }
+}
+
+/* ===== 操作 ===== */
+sky.addEventListener('pointerdown', e => {
+  if (mode !== 'play' || viewer) return;
+  e.preventDefault();
+  const now = performance.now(), b = sky.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  const near = live(now).map(q => ({d: q.d, far: Math.hypot(q.x - x, q.y - y)})).filter(q => q.far < size * .64).sort((a, c) => a.far - c.far)[0];
+  if (near) take(near.d, now);
+});
+addEventListener('keydown', e => {
+  if (mode !== 'play' || viewer || e.repeat || !/^[1-5]$/.test(e.key)) return;
+  const now = performance.now(), low = live(now).filter(q => q.d.lane === e.key - 1).sort((a, b) => b.p - a.p)[0];
+  if (low) take(low.d, now);
+});
+$('play').onclick = $('again').onclick = () => begin();
+for (const k in on){
+  $(k).setAttribute('aria-pressed', on[k]);
+  $(k).onclick = () => {
+    setSound(k, !on[k]);
+    try { localStorage.setItem('goldwatch-sound', JSON.stringify(on)); } catch {}
+  };
+}
+document.addEventListener('visibilitychange', () => {    // 切去別的畫面就安靜，回來接上目前的秒數
+  if (!audio) return;
+  if (document.hidden) audio.suspend(); else { audio.resume(); if (mode === 'play') playTune(); }
+});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
