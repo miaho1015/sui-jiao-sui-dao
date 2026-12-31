@@ -1,31 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
-<title>隨叫隨島</title>
-<meta name="claude:search" content="隨叫隨島是一座放活動小遊戲的立體小島，像迷你主題樂園地圖。每款遊戲是一個地標，點地標看人數、玩法和時間，當場就能試玩。可以轉島、切換白天晚上、用人數和玩法篩選，下面有全部遊戲的清單。適合尾牙、春酒挑遊戲。Interactive 3D island map, party game portfolio.">
+<title>收島</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css">
-</head><body>
-<main id="top">
-<section id="isle" aria-label="小島地圖">
-  <img id="poster" src="img/island.jpg" alt="">
-  <canvas id="sea"></canvas><div id="tags"></div>
-  <header><h1>隨叫隨島</h1><p><span>活動缺遊戲？喊一聲就到。</span><span>點地標看玩法，當場就能玩。</span></p></header>
-  <div id="tools"><button id="music" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>音樂</span></button><button id="night" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span>天黑</span></button></div>
-  <button id="left" class="turn" type="button" aria-label="往左轉島"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="right" class="turn" type="button" aria-label="往右轉島"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-  <nav class="picks" aria-label="篩選遊戲"></nav>
-</section>
-<aside id="card" aria-live="polite" hidden></aside>
-<section id="all"><div class="wrap"><div class="head"><h2>全島遊戲一次看</h2><nav class="picks" aria-label="篩選清單"></nav></div><p id="none" hidden></p><div id="grid"></div></div></section>
-<section id="day"><div class="wrap"><h2>活動當天，賓客只要掃一次</h2><ol>
-  <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="5" width="32" height="54" rx="7"/><path d="M24 20h6v6h-6zM35 20h5v5h-5zM24 32h5v5h-5zM35 31h5v7h-5zM27 45h10"/></svg><h3>掃 QR Code 進場</h3><p>用手機瀏覽器就能玩，不用下載 App。</p></li>
-  <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="21" y="12" width="22" height="40" rx="5"/><path d="M12 22c-4 6-4 14 0 20M52 22c4 6 4 14 0 20M32 24v14M26 30l6-6 6 6"/></svg><h3>手機變成遊戲搖桿</h3><p>滑、點、搖、推，規則一句話就懂。</p></li>
-  <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="9" width="52" height="35" rx="5"/><path d="M22 56h20M32 44v12M20 36v-8h8v8M28 36V20h8v16M36 36v-5h8v5"/></svg><h3>大螢幕揭曉名次</h3><p>從第三名一路喊到冠軍，主持人控制節奏。</p></li>
-</ol></div></section>
-</main>
-<footer><div class="wrap"><p class="big">看上哪一款，跟傳這個連結給你的人說一聲。</p><p>島上的試玩版是單人體驗，對手和隊友由電腦扮演。活動現場是全場一起玩。</p><p class="fine">名畫圖片來自大都會博物館開放授權與維基共享資源的公有領域作品。太空照片來源為 NASA、ESA、CSA、STScI，非官方合作。</p></div></footer>
-<dialog id="play" aria-label="試玩"><div id="bar"><b></b><button type="button" id="out">回島上</button></div><p id="hint"></p><div id="stage"></div></dialog>
-<script src="games.js"></script><script src="glyphs.js"></script><script src="music.js"></script><script src="app.js"></script>
-<script src="three.min.js"></script><script src="world.js"></script><script>startIsland()</script>
-</body></html>
+<meta property="og:title" content="收島｜活動小遊戲都在這座島上"><meta property="og:description" content="活動缺遊戲？收到，馬上安排。點地標看玩法，當場就能玩。"><meta property="og:url" content="https://shoudao.onrender.com/"><meta property="og:image" content="https://shoudao.onrender.com/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://shoudao.onrender.com/">
+<script>location.replace('https://shoudao.onrender.com/' + location.hash)</script>
+<meta http-equiv="refresh" content="1;url=https://shoudao.onrender.com/">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b78b8;color:#fff;font:700 20px/1.7 "PingFang TC","Microsoft JhengHei",sans-serif;text-align:center}a{color:#ffe08a}</style>
+</head><body><p>收島搬家了，正在帶你過去。<br><a href="https://shoudao.onrender.com/">沒有自動跳的話，點這裡</a></p></body></html>
